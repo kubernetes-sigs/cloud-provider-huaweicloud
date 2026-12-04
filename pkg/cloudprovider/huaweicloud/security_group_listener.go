@@ -9,7 +9,6 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	corev1 "k8s.io/client-go/kubernetes/typed/core/v1"
 	"k8s.io/client-go/tools/cache"
-	"sigs.k8s.io/cloud-provider-huaweicloud/pkg/cloudprovider/huaweicloud/wrapper"
 
 	"k8s.io/apimachinery/pkg/watch"
 	"k8s.io/klog/v2"
@@ -17,7 +16,7 @@ import (
 
 type SecurityGroupListener struct {
 	kubeClient *corev1.CoreV1Client
-	ecsClient  *wrapper.EcsClient
+	ecsClient  EcsClientInterface
 
 	securityGroupID string
 
