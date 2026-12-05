@@ -126,7 +126,7 @@ type Basic struct {
 	sharedELBClient    *wrapper.SharedLoadBalanceClient
 	dedicatedELBClient *wrapper.DedicatedLoadBalanceClient
 	eipClient          *wrapper.EIpClient
-	ecsClient          EcsClientInterface
+	ecsClient          *wrapper.EcsClient
 	vpcClient          *wrapper.VpcClient
 
 	restConfig    *rest.Config

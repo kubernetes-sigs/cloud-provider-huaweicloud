@@ -48,12 +48,6 @@ type EcsClient struct {
 	AuthOpts *config.AuthOptions
 }
 
-// newEcsClient builds the ECS SDK client. It is a variable so that unit tests can
-// point the client at a fake endpoint.
-var newEcsClient = func(authOpts *config.AuthOptions) *ecs.EcsClient {
-	return ecs.NewEcsClient(authOpts.GetHcClient("ecs"))
-}
-
 func (e *EcsClient) Get(id string) (*model.ServerDetail, error) {
 	var rst *model.ServerDetail
 	err := e.wrapper(func(c *ecs.EcsClient) (interface{}, error) {
@@ -392,7 +386,8 @@ func removeFromNodeAddresses(addresses *[]v1.NodeAddress, removeAddresses ...v1.
 
 func (e *EcsClient) wrapper(handler func(*ecs.EcsClient) (interface{}, error), args ...interface{}) error {
 	return commonWrapper(func() (interface{}, error) {
-		return handler(newEcsClient(e.AuthOpts))
+		hc := e.AuthOpts.GetHcClient("ecs")
+		return handler(ecs.NewEcsClient(hc))
 	}, OKCodes, args...)
 }
 
