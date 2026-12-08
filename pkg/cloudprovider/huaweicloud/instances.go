@@ -205,7 +205,7 @@ func (i *Instances) InstanceExists(_ context.Context, node *v1.Node) (bool, erro
 			return false, nil
 		}
 
-		klog.Warning("failed to check instance exists by provider id error: %s", err)
+		klog.Warningf("failed to check instance exists by provider id error: %s", err)
 		if i.cloudConfig.AuthOpts.NodeLookupMode == getNodeByProviderIDOnly {
 			return false, err
 		}
