@@ -33,6 +33,11 @@ import (
 
 const (
 	instanceShutoffStatus = "SHUTOFF"
+
+	// skipLifecycleLabel marks a Node as not backed by an OTC instance (e.g. a
+	// cross-cloud KubeSpan-joined worker), so the cloud-node-lifecycle
+	// controller should never delete it for failing an OTC existence check.
+	skipLifecycleLabel = "atomity.io/skip-ccm-lifecycle"
 )
 
 var providerIDRegexp = regexp.MustCompile(`^` + ProviderName + `:///([^/]+)$`)
@@ -179,6 +184,10 @@ func (i *Instances) InstanceShutdownByProviderID(_ context.Context, providerID s
 
 // InstanceExists returns true if the instance for the given node exists according to the cloud provider.
 func (i *Instances) InstanceExists(_ context.Context, node *v1.Node) (bool, error) {
+	if node.Labels[skipLifecycleLabel] == "true" {
+		klog.V(2).Infof("skipping cloud-provider lifecycle check for %s (label %s=true)", node.Name, skipLifecycleLabel)
+		return true, nil
+	}
 	klog.Infof("InstanceExists is called with node %s", node.Name)
 	_, err := i.ecsClient.GetByNode(node)
 
@@ -193,6 +202,9 @@ func (i *Instances) InstanceExists(_ context.Context, node *v1.Node) (bool, erro
 
 // InstanceShutdown returns true if the instance is shutdown according to the cloud provider.
 func (i *Instances) InstanceShutdown(ctx context.Context, node *v1.Node) (bool, error) {
+	if node.Labels[skipLifecycleLabel] == "true" {
+		return false, nil
+	}
 	klog.Infof("InstanceShutdown is called with node %s/%s", node.Namespace, node.Name)
 	return i.InstanceShutdownByProviderID(ctx, node.Spec.ProviderID)
 }
